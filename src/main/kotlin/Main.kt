@@ -19,6 +19,9 @@ fun main() {
                 val quote = readlnOrNull()!!.trim()
                 print("작가 : ")
                 val author = readlnOrNull()!!.trim()
+
+                val id = 1
+                println("${id}번 명언이 등록되었습니다.")
             }
             else -> {
                 println("알 수 없는 명령어입니다.")
