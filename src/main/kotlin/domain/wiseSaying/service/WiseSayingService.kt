@@ -27,9 +27,9 @@ object WiseSayingService {
     }
 
     fun getList(rq: Rq) : Map<Int, List<WiseSaying>> {
-        var list: List<WiseSaying> = if (rq.map?.containsKey("keywordType") == true) {
-            val keywordType = rq.map["keywordType"]?.toString() ?: ""
-            val keyword = rq.map["keyword"]?.toString() ?: ""
+        var list: List<WiseSaying> = if (rq.params.containsKey("keywordType") == true) {
+            val keywordType = rq.params["keywordType"]?.toString() ?: ""
+            val keyword = rq.params["keyword"]?.toString() ?: ""
             wiseSayingRepository.findAllByKeyword(keywordType, keyword)
         } else {
             wiseSayingRepository.findAll()
@@ -48,30 +48,57 @@ object WiseSayingService {
     }
 
     fun delete(rq: Rq) : String {
-        wiseSayingRepository.deleteById(rq.id!!)
-        return "${rq.id}번 명언이 삭제되었습니다."
+        val validationError = validateId(rq)
+
+        if (validationError != null) {
+            return validationError
+        }
+
+        val id = rq.id
+        if (id != null) {
+            wiseSayingRepository.deleteById(id)
+            return "${id}번 명언이 삭제되었습니다."
+        }
+
+        return "명언 삭제에 실패했습니다."
     }
 
     fun modify(rq: Rq, content: String, author: String) {
-        val wiseSaying = WiseSaying(rq.id!!, author, content)
-        wiseSayingRepository.save(wiseSaying)
-        wiseSayingRepository.saveFile(wiseSaying)
+        val validationError = validateId(rq)
+
+        if (validationError != null) {
+            return
+        }
+
+        val id = rq.id
+        if (id != null) {
+            val wiseSaying = WiseSaying(id, author, content)
+            wiseSayingRepository.save(wiseSaying)
+            wiseSayingRepository.saveFile(wiseSaying)
+        }
     }
 
     fun validateId(rq: Rq) : String? {
-        if (rq.id == null) {
+        val id = rq.id
+
+        if (id == null) {
             return "유효하지 않은 id입니다."
         }
 
-        if (wiseSayingRepository.findById(rq.id) == null) {
-            return "${rq.id}번 명언은 존재하지 않습니다."
+        if (wiseSayingRepository.findById(id) == null) {
+            return "${id}번 명언은 존재하지 않습니다."
         }
 
         return null
     }
 
     fun findById(rq: Rq) : WiseSaying? {
-        return wiseSayingRepository.findById(rq.id!!)
+        val id = rq.id
+        if (id != null) {
+            return wiseSayingRepository.findById(id)
+        }
+
+        return null
     }
 
     fun build() {

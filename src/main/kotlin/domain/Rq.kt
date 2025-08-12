@@ -1,41 +1,36 @@
 package com.domain
 
 class Rq(command: String) {
-    val id: Int?
-    val map: Map<String, Any>?
+    val params: Map<String, Any>
     val action: String
 
     init {
-        val part = command.split("?", limit = 2)
-        action = part[0]
-
-        if (part.size > 1) {
-            //part의 쿼리들을 저장한 리스트
-            val params = part[1].split("&").map { it.trim() }
-            map = separateParam(params)
-            id = map["id"] as? Int
+        val parts = command.split("?", limit = 2)
+        action = parts[0].trim()
+        params = if (parts.size > 1) {
+            parseParams(parts[1])
         } else {
-            map = null
-            id = null
+            emptyMap()
         }
     }
 
-    private fun separateParam(params: List<String>): Map<String, Any> {
-        val map = mutableMapOf<String, Any>()
+    val id: Int?
+        get() = params["id"] as? Int
 
-        for (param in params) {
-            val parts = param.split("=", limit = 2)
-
-            if (parts.size == 2) {
-                val key = parts[0].trim()
-                val value = parts[1].trim()
-
-                // 값이 숫자인지 확인하고 타입 변환
-                val typedValue = value.toIntOrNull() ?: value
-                map[key] = typedValue
+    private fun parseParams(queryString: String): Map<String, Any> {
+        return queryString
+            .split("&")
+            .mapNotNull { param ->
+                val keyValue = param.split("=", limit = 2)
+                if (keyValue.size == 2) {
+                    val key = keyValue[0].trim()
+                    val value = keyValue[1].trim()
+                    val typedValue = value.toIntOrNull() ?: value
+                    key to typedValue
+                } else {
+                    null
+                }
             }
-        }
-
-        return map.toMap()
+            .toMap()
     }
 }

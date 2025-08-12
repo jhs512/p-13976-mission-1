@@ -19,14 +19,14 @@ class WiseSayingController {
     fun getList(rq: Rq) {
         val map = WiseSayingService.getList(rq);
 
-        val currentPageNumber : Int = rq.map?.get("page")?.toString()?.toIntOrNull() ?: 1
+        val currentPageNumber : Int = rq.params.get("page")?.toString()?.toIntOrNull() ?: 1
         val totalPages = map.size
 
         println(" ---------------- ")
         println("번호 / 작가 / 명언")
         println(" ---------------- ")
-        println("검색타입 : ${rq.map?.get("keywordType")?.toString()}")
-        println("검색어 : ${rq.map?.get("keyword")?.toString()}")
+        println("검색타입 : ${rq.params.get("keywordType")?.toString()}")
+        println("검색어 : ${rq.params.get("keyword")?.toString()}")
         println(" ---------------- ")
 
         val pageList = map[currentPageNumber] ?: emptyList()
@@ -73,13 +73,14 @@ class WiseSayingController {
             return
         }
 
-        val wiseSaying = WiseSayingService.findById(rq)!!
-        print("명언(기존) : ${wiseSaying.content}\n명언 : ")
-        val newContent = scanner.nextLine().trim()
-        print("작가(기존) : ${wiseSaying.author}\n작가 : ")
-        val newAuthor = scanner.nextLine().trim()
+        WiseSayingService.findById(rq)?.let{ wiseSaying ->
+            print("명언(기존) : ${wiseSaying.content}\n명언 : ")
+            val newContent = scanner.nextLine().trim()
+            print("작가(기존) : ${wiseSaying.author}\n작가 : ")
+            val newAuthor = scanner.nextLine().trim()
 
-        WiseSayingService.modify(rq, newContent, newAuthor)
+            WiseSayingService.modify(rq, newContent, newAuthor)
+        }
     }
 
     fun build() {
