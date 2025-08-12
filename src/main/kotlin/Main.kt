@@ -6,12 +6,22 @@ fun main() {
     println("==명언 앱==")
 
     while(true) {
-        val input = readLine()?.trim()
+        print("명언) ")
+        val input = readlnOrNull()!!.trim()
 
         when(input) {
             "종료" -> {
                 println("종료")
                 return
+            }
+            "등록" -> {
+                println("명언: ")
+                val quote = readlnOrNull()!!.trim()
+                print("작가 : ")
+                val author = readlnOrNull()!!.trim()
+            }
+            else -> {
+                println("알 수 없는 명령어입니다.")
             }
         }
     }
