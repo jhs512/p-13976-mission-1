@@ -4,14 +4,12 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        WiseSayingRepository wiseSayingRepository = new WiseSayingRepository();
-        WiseSayingService wiseSayingService = new WiseSayingService(wiseSayingRepository);
+        WiseSayingRepository repo = new WiseSayingRepository();
+        WiseSayingService service = new WiseSayingService(repo);
         Scanner scanner = new Scanner(System.in);
-        WiseSayingController wiseSayingController = new WiseSayingController(wiseSayingService, scanner);
-        App app = new App(wiseSayingController, scanner);
-        
+        WiseSayingController controller = new WiseSayingController(service, scanner);
+        App app = new App(controller, scanner);
         app.run();
-        
         scanner.close();
     }
-} 
+}
