@@ -9,8 +9,9 @@ class App {
         while(true) {
             print("명령) ")
             val input = readlnOrNull()!!.trim()
+            val rq = Rq(input)
 
-            when(input) {
+            when(rq.action) {
                 "종료" -> {
                     println("종료")
                     break;
@@ -38,6 +39,18 @@ class App {
                             println("${wiseSaying.id} / ${wiseSaying.quote} / ${wiseSaying.author}")
                         }
                     }
+                }
+                "삭제" -> {
+                    val id = rq.getParamValueAsInt("id", 0)
+
+                    if (id == 0) {
+                        println("id를 정확히 입력해주세요.")
+                        continue
+                    }
+
+                    wiseSayings.removeIf { it.id == id }
+
+                    println("${id}번 명언을 삭제하였습니다.")
                 }
                 else -> {
                     println("알 수 없는 명령어입니다.")
