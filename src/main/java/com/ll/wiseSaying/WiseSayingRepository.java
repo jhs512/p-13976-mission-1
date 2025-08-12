@@ -78,7 +78,6 @@ public class WiseSayingRepository {
             }
             
             String content = Files.readString(filePath);
-            // 간단한 JSON 파싱 (실제 프로덕션에서는 JSON 라이브러리 사용 권장)
             return parseWiseSayingFromJson(content);
         } catch (IOException e) {
             return Optional.empty();
@@ -87,7 +86,6 @@ public class WiseSayingRepository {
 
     private Optional<WiseSaying> parseWiseSayingFromJson(String json) {
         try {
-            // 간단한 파싱 로직
             String[] lines = json.split("\n");
             long id = 0;
             String content = "";
